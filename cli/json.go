@@ -19,7 +19,7 @@ type JsonCommand struct {
 	rootCmd     *cobra.Command
 	baseCmd     *cobra.Command
 	promptCmd   *cobra.Command
-	randomCmd   *cobra.Command
+	singleCmd   *cobra.Command
 	parallelCmd *cobra.Command
 	batchCmd    *cobra.Command
 	resultsCmd  *cobra.Command
@@ -56,18 +56,18 @@ func NewJsonCommand(apiClient *anthropic.Client, root *cobra.Command) *JsonComma
 	c.promptCmd.Flags().BoolP("verbose", "v", false, "Verbose output?")
 	c.baseCmd.AddCommand(c.promptCmd)
 
-	// Random Command
-	// Example: psycode json random data/answers.csv data/prompt.txt data/system.txt -A pid=749
-	c.randomCmd = &cobra.Command{
-		Use:   "random <answerFile> <promptFile> [systemFile]",
-		Short: "Generate JSON for a random answer",
-		Long:  "Generate JSON for a random answer from a specified file.",
+	// Single Command
+	// Example: psycode json single data/answers.csv data/prompt.txt data/system.txt -A pid=749
+	c.singleCmd = &cobra.Command{
+		Use:   "single <answerFile> <promptFile> [systemFile]",
+		Short: "Generate JSON for a single answer",
+		Long:  "Generate JSON for a single answer from a specified file.",
 		Args:  cobra.MinimumNArgs(2),
-		RunE:  c.random,
+		RunE:  c.single,
 	}
-	c.randomCmd.Flags().StringP("answer-id", "A", "", "Answer ID (optional, name=value)")
-	c.randomCmd.Flags().BoolP("verbose", "v", false, "Verbose output?")
-	c.baseCmd.AddCommand(c.randomCmd)
+	c.singleCmd.Flags().StringP("answer-id", "A", "", "Answer ID (optional, name=value)")
+	c.singleCmd.Flags().BoolP("verbose", "v", false, "Verbose output?")
+	c.baseCmd.AddCommand(c.singleCmd)
 
 	// Parallel Command
 	// Example: psycode json parallel data/results.csv data/answers.csv data/prompt.txt data/system.txt
@@ -149,8 +149,8 @@ func (c *JsonCommand) prompt(cmd *cobra.Command, args []string) error {
 	return err
 }
 
-// random handles the "text random" command to generate text for a random answer.
-func (c *JsonCommand) random(cmd *cobra.Command, args []string) error {
+// single handles the "text single" command to generate text for a single answer.
+func (c *JsonCommand) single(cmd *cobra.Command, args []string) error {
 	ctx := cmd.Context()
 	if ctx == nil {
 		ctx = context.Background()

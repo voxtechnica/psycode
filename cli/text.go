@@ -20,7 +20,7 @@ type TextCommand struct {
 	rootCmd     *cobra.Command
 	baseCmd     *cobra.Command
 	promptCmd   *cobra.Command
-	randomCmd   *cobra.Command
+	singleCmd   *cobra.Command
 	parallelCmd *cobra.Command
 	batchCmd    *cobra.Command
 	resultsCmd  *cobra.Command
@@ -69,23 +69,23 @@ func NewTextCommand(apiClient *anthropic.Client, root *cobra.Command) *TextComma
 	c.promptCmd.Flags().StringVarP(&c.categoryTerms, "category-terms", "T", "", "Category terms, comma-separated")
 	c.baseCmd.AddCommand(c.promptCmd)
 
-	// Random Command
-	// Example: psycode text random data/prompt.txt data/system.txt data/answers.csv data/questions.csv -a answer -q question -Q qid=angry
-	c.randomCmd = &cobra.Command{
-		Use:   "random <promptFile> <systemFile> <answerFile> [questionFile]",
-		Short: "Generate text for a random answer",
-		Long:  "Generate text for a random answer from a specified file.",
+	// Single Command
+	// Example: psycode text single data/prompt.txt data/system.txt data/answers.csv data/questions.csv -a answer -q question -Q qid=angry
+	c.singleCmd = &cobra.Command{
+		Use:   "single <promptFile> <systemFile> <answerFile> [questionFile]",
+		Short: "Generate text for a single answer",
+		Long:  "Generate text for a single answer from a specified file.",
 		Args:  cobra.MinimumNArgs(3),
-		RunE:  c.random,
+		RunE:  c.single,
 	}
-	c.randomCmd.Flags().BoolVarP(&c.json, "json", "j", false, "JSON output?")
-	c.randomCmd.Flags().StringVarP(&c.scoreSelect, "score-select", "S", "none", "Score selection: first | last | all | none")
-	c.randomCmd.Flags().StringVarP(&c.categorySelect, "category-select", "C", "none", "Category selection: first | last | all | none")
-	c.randomCmd.Flags().StringVarP(&c.categoryTerms, "category-terms", "T", "", "Category terms, comma-separated")
-	c.randomCmd.Flags().StringVarP(&c.questionID, "question-id", "Q", "", "Question ID (optional, name | name=value)")
-	c.randomCmd.Flags().StringVarP(&c.questionField, "question-field", "q", "", "Question field name (optional)")
-	c.randomCmd.Flags().StringVarP(&c.answerID, "answer-id", "A", "", "Answer ID (optional, name=value)")
-	c.baseCmd.AddCommand(c.randomCmd)
+	c.singleCmd.Flags().BoolVarP(&c.json, "json", "j", false, "JSON output?")
+	c.singleCmd.Flags().StringVarP(&c.scoreSelect, "score-select", "S", "none", "Score selection: first | last | all | none")
+	c.singleCmd.Flags().StringVarP(&c.categorySelect, "category-select", "C", "none", "Category selection: first | last | all | none")
+	c.singleCmd.Flags().StringVarP(&c.categoryTerms, "category-terms", "T", "", "Category terms, comma-separated")
+	c.singleCmd.Flags().StringVarP(&c.questionID, "question-id", "Q", "", "Question ID (optional, name | name=value)")
+	c.singleCmd.Flags().StringVarP(&c.questionField, "question-field", "q", "", "Question field name (optional)")
+	c.singleCmd.Flags().StringVarP(&c.answerID, "answer-id", "A", "", "Answer ID (optional, name=value)")
+	c.baseCmd.AddCommand(c.singleCmd)
 
 	// Parallel Command
 	// Example: psycode text parallel data/scores.csv data/prompt.txt data/system.txt data/answers.csv data/questions.csv -a answer -q question -Q qid=angry -m claude-sonnet-5-5
@@ -228,8 +228,8 @@ func (c *TextCommand) prompt(cmd *cobra.Command, args []string) error {
 	return c.generateTextResponse(ctx, text)
 }
 
-// random handles the "text random" command to generate text for a random answer.
-func (c *TextCommand) random(cmd *cobra.Command, args []string) error {
+// single handles the "text single" command to generate text for a single answer.
+func (c *TextCommand) single(cmd *cobra.Command, args []string) error {
 	ctx := cmd.Context()
 	if ctx == nil {
 		ctx = context.Background()
