@@ -3,11 +3,11 @@ package main
 import (
 	"fmt"
 	"os"
-	"psycode/cli"
 
 	"github.com/anthropics/anthropic-sdk-go"
 	"github.com/anthropics/anthropic-sdk-go/option"
 	"github.com/spf13/viper"
+	"github.com/voxtechnica/psycode/cli"
 )
 
 func main() {

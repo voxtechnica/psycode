@@ -4,13 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"psycode/psy"
 	"strings"
 	"time"
 	"unicode"
 
 	"github.com/anthropics/anthropic-sdk-go"
 	"github.com/spf13/cobra"
+	"github.com/voxtechnica/psycode/psy"
 	"github.com/voxtechnica/tuid-go"
 )
 

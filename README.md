@@ -19,8 +19,7 @@ columns containing the content coding results.
 
 * Install the [Go Language](https://golang.org/doc/install), and set up
   a [GOPATH environment variable](https://go.dev/wiki/SettingGOPATH).
-* Install an IDE, such as [VSCode](https://code.visualstudio.com/) with
-  the [Go extension](https://marketplace.visualstudio.com/items?itemName=golang.go).
+* Install an IDE, such as [Zed](https://zed.dev/).
 * Install some Go tools used in the [Makefile](Makefile) in your GOPATH bin folder:
 
 ```bash
