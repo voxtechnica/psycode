@@ -15,6 +15,12 @@ the responses, and extracting scores and/or categories as specified. The results
 stored in an output CSV file that matches the input CSV file, except with a few new 
 columns containing the content coding results.
 
+PsyCode supports two different approaches to content coding. In the first case, 
+you use the `text` command to generate a block of text (the model's response), from 
+which PsyCode can extract the code(s) you're looking for. In the second case, you 
+use the `json` command to generate one or more structured outputs (the codes you're 
+looking for). This is the preferred method for content coding.
+
 ## Developer Workstation Setup
 
 * Install the [Go Language](https://golang.org/doc/install), and set up
@@ -78,9 +84,13 @@ the `-h` or `--help` flags with the executable application. For example:
 ./psycode model -h
 ./psycode model list -h
 ./psycode model read -h
+./psycode json -h
+./psycode json prompt -h
+./psycode json single -h
+./psycode json batch -h
 ./psycode text -h
 ./psycode text prompt -h
-./psycode text random -h
+./psycode text single -h
 ./psycode text batch -h
 ```
 
@@ -89,15 +99,15 @@ as expected.
 
 Also, you can explore the [CLI documentation](/docs/psycode.md).
 
-## Working with Text and CSV Files
+## Working with CSV Files
 
-Some of the commands (e.g. `text random` and `text batch`) use CSV files for data
+Some of the commands (e.g. `text single` and `text batch`) use CSV files for data
 inputs and outputs. The first line of these files is expected to be column labels,
 and they need to be unique. If the column label is missing, it gets labeled as
 "columnX" where X is the column number. The subsequent lines of the CSV file are
 individual rows of data.
 
-When you're using the `text random` and `text batch` commands, you can refer to
+When you're using the `text single` and `text batch` commands, you can refer to
 different fields in your dataset by using the column labels. They're case-sensitive,
 and ideally, have no spaces. Good examples are `id`, `question`, and `answer`.
 You can include extra columns in your CSV files, and they're either ignored or
@@ -110,16 +120,19 @@ name=value pair, such as `pid=61324`.
 
 ## Using the text Command
 
-The [text command](/docs/psycode_text.md) has four subcommands: `prompt`, `random`,
-`parallel`, and `batch`. The first two commands will typically be used when
+The [text command](/docs/psycode_text.md) has five subcommands: `prompt`, `single`,
+`parallel`, `batch`, and `results`. The first two commands will typically be used when
 engineering an effective prompt for use with a batch of data. The `prompt` command
 works with just two text files: a prompt file and an optional system file. These
-files are plain UTF-8 text. The system file can be used to inform psycode of its
+files are plain UTF-8 text. The system file can be used to inform the model of its
 identity and the role it is expected to play. The prompt file then provides 
-instructions for psycode. See Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) 
-for more information.
+instructions for the model. See Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) 
+for more information. Note that the system file gets cached for repeated use, so 
+this is an excellent place to document your content coding scheme. This reduces your 
+input tokens and their associated cost. The part that changes with each request goes 
+in your prompt file.
 
-Note that for the `random`, `parallel`, and `batch` commands, the prompt file can
+Note that for the `single`, `parallel`, and `batch` commands, the prompt file can
 contain template substitution variables. `{{question}}` is used for an optional
 question coming from a CSV file containing a column of question IDs and a column
 of questions. You'll be specifying these column names as command line flags.
@@ -131,19 +144,18 @@ case-sensitivity of the substitution variables.
 
 So, the `prompt` command is used for simple prompts, and when you're ready to
 start experimenting with question(s) and answers in your CSV dataset, you can
-use the `random` command to test your prompt with different values. If you want
+use the `single` command to test your prompt with different values. If you want
 to finesse the prompt with a specific answer, you can use the `--answer-id` flag
-with the `random` command to force it to select the specified answer (which, of
-course, is not random).
+with the `single` command to select the specified answer (e.g. `-A pid=61324`).
 
 Once you're happy with the results you're seeing, you can use the `parallel` or
 `batch` commands to process the entire dataset. The `parallel` command works
-through your records in real time, sending multiple requests in parallel. The
-`batch` command generates an asynchronous batch job, wherein Anthropic manages
+through your records in real time, sending multiple client-side requests in parallel. 
+The `batch` command generates an asynchronous batch job, wherein Anthropic manages
 the concurrency. Using `batch` is recommended, as it costs about half as much
 as the real-time requests. Also, in testing, it appears to complete very quickly.
 
-The `text` commands can also parse "scores" (numbers) from the psycode response text.
+The `text` commands can also parse "scores" (numbers) from the model's response text.
 The `--score-select` flag indicates whether you'd like the first number found in
 the text, the last number, all the numbers, or none of the numbers (i.e. don't
 bother parsing scores). You'll probably just want the last number. And, of course,
@@ -162,9 +174,9 @@ will be blank.
 
 When you use the `parallel` or `batch` commands, the output CSV file will contain
 all the data provided in your input answer file, along with a few new columns. The
-`textID` column will contain a unique ID used with psycode, and the `generation`
-column will contain the exact text of the psycode response. If you're also
-parsing score(s) or category terms from the response, those column(s) will be 
+`textID` column will contain a unique ID used with the model, and the `generation`
+column will contain the exact text of the model's response. If you're also
+parsing scores or category terms from the response, those column(s) will be 
 included too. The default name for a score column is `score` or `scoreX` where 
 X is a number indicating the position of the score in the list, if multiple 
 scores are being parsed from the response text. Note that you can change the 
@@ -184,3 +196,79 @@ will be assumed that the field exists in both files. If you specify a
 `name=value` pair, then just that specific question will be used for the
 entire set of answers. Also, note that questions are optional. If all you have
 to process are "answers", then you can ignore the question bits.
+
+## Using the json Command
+
+The `json` command is functionally similar to the `text` command, but much 
+simpler in the invocation. It has far fewer command-line flags since you don't 
+need to specify how to extract scores or categories from a generated block of 
+text. Instead, the model simply follows your instructions provided in system 
+and prompt files, generating an array of one or more structured data objects.
+The generated objects have the following fields:
+
+- topic: Topic name, as indicated in the coding scheme. This is a single word, 
+  without spaces (hyphens and underscores are allowed). It becomes a column 
+  name for codes in the CSV output file.
+- code: A code category name or numeric score, as described in the coding scheme.
+- confidence: Level of confidence in this code determination, expressed as a 
+  number between 0 and 100. This field is optional, and may not appear in the response.
+- detail: Reasoning for the determination of the code assigned to this topic. 
+  This field is optional, and may not appear in the response.
+
+The CSV output file will contain a column named "tuid" (a unique ID) and a column 
+named "generation" which will contain any transaction error messages and/or the 
+generated JSON response. It will also contain a new column for each topic name 
+encountered in the model's responses. The values in the topic column are the 
+generated codes, extracted from the JSON response.
+
+Occasionally, the model will fail to code the text properly, perhaps even 
+producing malformed JSON. These records will be evident in the CSV file, and 
+if you retry those records, they always seem to complete successfully. The 
+command `json single` can be useful for manually retrying individual records.
+
+Describe your coding scheme in a system file (either plain text or markdown) 
+that is the same for every record. It will be cached, increasing performance 
+and decreasing the number of input tokens for each record. Your coding scheme 
+should clearly describe your topic names and the corresponding vocabulary of 
+codes for each topic. These codes might be either category names or numeric 
+scores. It might also include a list of decision rules for each topic, much 
+like you might give to a fellow researcher who is helping you code study 
+participant responses.
+
+You could also include the following block of markdown text in your system file 
+to provide clarity to the model about what each of the structured output fields 
+is intended to contain.
+
+```markdown
+## Code Structure
+
+In this study, we expect to produce an array of objects, one for each topic, 
+using the following structure:
+
+| Field Name | Required? | Description |
+| --- | --- | --- |
+| topic | Required | The topic name, as indicated in the coding scheme. |
+| code | Required | A code name or numeric score, as described in the coding scheme. |
+| confidence | Optional | Level of confidence in this code determination, expressed as a number between 0 and 100. |
+| detail | Optional | Reasoning for the determination of the code assigned to this topic. |
+```
+
+When you place your coding scheme in the system file, your prompt file becomes 
+much smaller. It will usually contain the specific answer(s) provided by the 
+study participant, using template substitution variables referring to the 
+appropriate column name(s), such as {{pid}} or {{answer}}. You might also include 
+a specific directive, as in the following example.
+
+```markdown
+## Task
+
+The study participants were asked: "..."
+
+In this case, participant ID {{pid}} wrote the following:
+
+<answer>
+    {{answer}}
+</answer>
+
+Please code this answer using the coding scheme provided. We expect an array of 9 objects.
+```

@@ -27,11 +27,11 @@ func main() {
 		// Look for values in environment variables
 		apiKey, ok = os.LookupEnv("ANTHROPIC_API_KEY")
 		if !ok {
-			fmt.Println("Missing: ANTHROPIC_API_KEY")
+			fmt.Println("Missing the ANTHROPIC_API_KEY environment variable")
 		}
 		workspaceID, ok = os.LookupEnv("ANTHROPIC_WORKSPACE")
 		if !ok {
-			fmt.Println("Missing: ANTHROPIC_WORKSPACE")
+			fmt.Println("Missing the ANTHROPIC_WORKSPACE environment variable")
 		}
 	}
 
