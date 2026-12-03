@@ -249,7 +249,7 @@ using the following structure:
 | --- | --- | --- |
 | topic | Required | The topic name, as indicated in the coding scheme. |
 | code | Required | A code name or numeric score, as described in the coding scheme. |
-| confidence | Optional | Level of confidence in this code determination, expressed as a number between 0 and 100. |
+| confidence | Optional | Level of confidence in this code determination, ranging from 0 to 100. |
 | detail | Optional | Reasoning for the determination of the code assigned to this topic. |
 ```
 
