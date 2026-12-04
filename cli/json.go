@@ -248,6 +248,18 @@ func (c *JsonCommand) parallel(cmd *cobra.Command, args []string) error {
 	if len(args) > 3 {
 		systemFile = args[3]
 	}
+	p := psy.JsonParameters{
+		OutputFile: outputFile,
+		AnswerFile: answerFile,
+		PromptFile: promptFile,
+		SystemFile: systemFile,
+		Model:      c.model,
+		MaxTokens:  c.maxTokens,
+	}
+	err := p.Log("parallel")
+	if err != nil {
+		return err
+	}
 
 	// Create structured output transactions for all answers in the answerFile:
 	jsons, answers, err := c.createTransactions(answerFile, promptFile, systemFile)
@@ -355,6 +367,18 @@ func (c *JsonCommand) batchCreate(cmd *cobra.Command, args []string) error {
 	systemFile := ""
 	if len(args) > 3 {
 		systemFile = args[3]
+	}
+	p := psy.JsonParameters{
+		OutputFile: outputFile,
+		AnswerFile: answerFile,
+		PromptFile: promptFile,
+		SystemFile: systemFile,
+		Model:      c.model,
+		MaxTokens:  c.maxTokens,
+	}
+	err := p.Log("batch")
+	if err != nil {
+		return err
 	}
 
 	// Create structured output transactions for all answers in the answerFile:

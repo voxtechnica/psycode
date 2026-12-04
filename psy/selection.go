@@ -19,3 +19,8 @@ func (s Selection) String() string {
 func (s Selection) IsValid() bool {
 	return s == First || s == Last || s == All || s == None
 }
+
+// IsSingle returns true if a single value is to be selected
+func (s Selection) IsSingle() bool {
+	return s == First || s == Last
+}

@@ -288,6 +288,10 @@ func (c *TextCommand) parallel(cmd *cobra.Command, args []string) error {
 	if len(args) > 4 {
 		p.QuestionFile = args[4]
 	}
+	err = p.Log("parallel")
+	if err != nil {
+		return err
+	}
 
 	// Generate the text requests:
 	texts, answers, err := c.generateTextRequests(p)
@@ -390,6 +394,10 @@ func (c *TextCommand) batchCreate(cmd *cobra.Command, args []string) error {
 	p.QuestionFile = ""
 	if len(args) > 4 {
 		p.QuestionFile = args[4]
+	}
+	err = p.Log("batch")
+	if err != nil {
+		return err
 	}
 
 	// Generate the text requests:
@@ -755,7 +763,7 @@ func (c *TextCommand) saveResults(texts map[string]psy.Text, results *psy.Table,
 		record["generation"] = output
 		if p.CategorySelect != psy.None {
 			for _, category := range text.Categories {
-				if p.CategorySelect == psy.First || p.CategorySelect == psy.Last {
+				if p.CategorySelect.IsSingle() {
 					record[p.CategoryField] = category
 				} else {
 					record[category] = "1"
@@ -776,7 +784,7 @@ func (c *TextCommand) saveResults(texts map[string]psy.Text, results *psy.Table,
 	// Add field names to the results table:
 	results.AddField("generation")
 	if p.CategorySelect != psy.None {
-		if p.CategorySelect == psy.First || p.CategorySelect == psy.Last {
+		if p.CategorySelect.IsSingle() {
 			results.AddField(p.CategoryField)
 		} else {
 			for _, term := range p.CategoryTerms {

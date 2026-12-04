@@ -10,25 +10,6 @@ import (
 	"github.com/anthropics/anthropic-sdk-go"
 )
 
-// TextParameters represents the parameters for text prompts and completions.
-type TextParameters struct {
-	OutputFile     string    `json:"outputFile,omitzero"`     // output file name
-	SystemFile     string    `json:"systemFile,omitzero"`     // system message file
-	PromptFile     string    `json:"promptFile,omitzero"`     // prompt template file
-	QuestionFile   string    `json:"questionFile,omitzero"`   // question template file
-	QuestionField  string    `json:"questionField,omitzero"`  // question field name
-	QuestionID     string    `json:"questionID,omitzero"`     // question ID
-	AnswerFile     string    `json:"answerFile,omitzero"`     // answer template file
-	AnswerID       string    `json:"answerID,omitzero"`       // answer ID
-	CategoryField  string    `json:"categoryField,omitzero"`  // category field name
-	CategorySelect Selection `json:"categorySelect,omitzero"` // category selection
-	CategoryTerms  []string  `json:"categoryTerms,omitzero"`  // category terms
-	ScoreField     string    `json:"scoreField,omitzero"`     // score field name
-	ScoreSelect    Selection `json:"scoreSelect,omitzero"`    // score selection
-	Model          string    `json:"model,omitzero"`          // model ID
-	MaxTokens      int64     `json:"maxTokens,omitzero"`      // max tokens to generate
-}
-
 // Text represents a complete request/response text generation exchange.
 type Text struct {
 	ID             string    `json:"id,omitzero"`             // batch-unique ID
